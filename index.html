@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tic Tac Toe Online (Firebase)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --bg-gradient: linear-gradient(120deg, #a1c4fd, #c2e9fb);
+      --popup-bg: #fff;
+      --popup-shadow: 0 4px 32px #a5b4fc73;
+      --sidebar-bg: #fff;
+    }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg-gradient);
+      margin: 0;
+      display: flex;
+      flex-direction: row;
+      min-height: 100vh;
+      color: #374151;
+    }
+    #sidebar {
+      min-width: 270px;
+      background: var(--sidebar-bg);
+      box-shadow: 2px 0 8px #dfe6e9;
+      padding: 32px 18px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 0 24px 24px 0;
+      margin-top: 12px;
+    }
+    #sidebar h3 {
+      margin: 4px 0 12px 0;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--primary);
+    }
+    #player-list {
+      margin-top: 4px;
+      width: 100%;
+      min-height: 120px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      box-shadow: 0 2px 10px #e0e7ff49 inset;
+      padding: 6px;
+    }
+    .player {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 9px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 1.15rem;
+      transition: background .18s;
+      cursor: pointer;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+    .player:hover {
+      background: #e0e7ff;
+    }
+    .challenge-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 13px;
+      font-weight: 700;
+      font-size: 0.98em;
+      cursor: pointer;
+      box-shadow: 0 1.2px 4px #22c55e52;
+      transition: background 0.18s;
+    }
+    .challenge-btn:hover {
+      background: #16a34a;
+    }
+    #main-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 42px 18px 18px 18px;
+    }
+    h2 {
+      margin-bottom: 9px;
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: var(--primary);
+    }
+    #auth {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 31px;
+      background: #fafaff;
+      border-radius: 9px;
+      padding: 10px 18px;
+      box-shadow: 0 2px 8px #d4e2fa43;
+    }
+    #auth input {
+      padding: 8px 7px;
+      border-radius: 6px;
+      border: 1.5px solid #b3bac5;
+      font-size: 1rem;
+      width: 134px;
+      outline: none;
+      font-family: 'Montserrat', sans-serif;
+      transition: border 0.16s;
+    }
+    #auth input:focus {
+      border: 2px solid var(--primary);
+    }
+    #login-btn {
+      padding: 8px 24px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.02rem;
+      cursor: pointer;
+      box-shadow: 0 2px 7px var(--primary);
+      transition: background 0.15s;
+    }
+    #login-btn:hover {
+      background: #103bb6;
+    }
+    #game-board {
+      display: grid;
+      grid-template-columns: repeat(3, 86px);
+      grid-template-rows: repeat(3, 86px);
+      gap: 11px;
+      margin: 22px 0 9px 0;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 32px #d4e2fa96;
+      padding: 19px 24px;
+    }
+    .cell {
+      width: 86px;
+      height: 86px;
+      background: #e0e7ff;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1.6px 8px #7aa0e89c;
+      transition: background 0.21s, color 0.19s;
+      color: var(--primary);
+    }
+    .cell.pop {
+      animation: pop 0.25s;
+      background: #fff59e;
+      box-shadow: 0 2px 12px #fbe98e;
+      color: #d97706;
+    }
+    @keyframes pop { 0% {transform:scale(0.3);} 100%{transform:scale(1);} }
+    #info {
+      margin-top: 13px;
+      min-height: 33px;
+      margin-bottom: 11px;
+      font-size: 1.13rem;
+      font-weight: 600;
+      text-align: center;
+      transition: color 0.19s;
+    }
+    #restart-btn {
+      padding: 9px 32px;
+      background: #f97316;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 1.03rem;
+      cursor: pointer;
+      box-shadow: 0 2px 11px #fdba7452;
+      letter-spacing: 1px;
+      margin-top: 8px;
+      border: 2px solid #fbbf24;
+    }
+    #restart-btn.pulse {
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 #f59e4243; }
+      70% { box-shadow: 0 0 24px 16px #f59e4281; }
+      100% { box-shadow: 0 0 0 0 #f59e4243; }
+    }
+    #challenge-popup {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+      background: var(--popup-bg);
+      box-shadow: var(--popup-shadow);
+      border-radius: 16px;
+      padding: 28px 38px;
+      z-index: 1000;
+      text-align: center;
+      border: 4px solid var(--primary);
+      min-width: 270px;
+      animation: popupShow .25s;
+    }
+    @keyframes popupShow {from{scale:0.3; opacity:0;} to{scale:1;opacity:1;}}
+    #challenge-popup h3 {
+      margin-top:0; font-size:1.23rem;color:var(--primary);
+      margin-bottom: 10px;
+    }
+    #challenge-popup button {
+      padding: 9px 24px;
+      border: none;
+      border-radius: 7px;
+      margin: 13px 9px 0 9px;
+      font-size: 1.11rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.17s;
+      box-shadow: 0 2px 8px #c2e9fb70;
+    }
+    #accept-btn {background:var(--accent); color:#fff;}
+    #accept-btn:hover {background:#059669;}
+    #reject-btn {background:var(--danger); color:#fff;}
+    #reject-btn:hover {background:#be123c;}
+    @media (max-width: 700px) {
+      body {flex-direction:column;}
+      #sidebar {width:100vw; border-radius:0; box-shadow:none; margin-top:0;}
+      #main-content {padding:14px;}
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <h3>Online Players</h3>
+    <div id="player-list"></div>
+  </div>
+  <div id="main-content">
+    <h2>Tic Tac Toe Online</h2>
+    <div id="auth">
+      <input id="username" placeholder="Your name" maxlength="17"/>
+      <button id="login-btn">Go Online</button>
+    </div>
+    <div id="info"></div>
+    <div id="game-board"></div>
+    <button id="restart-btn" style="display:none;">Rematch</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCwMAtiChFuO8NBi0y0S31dNYv7kwzYdJI",
+      authDomain: "msb-chat911.firebaseapp.com",
+      databaseURL: "https://msb-chat911-default-rtdb.firebaseio.com",
+      projectId: "msb-chat911",
+      storageBucket: "msb-chat911.firebasestorage.app",
+      messagingSenderId: "700336187337",
+      appId: "1:700336187337:web:46c3ad54effef2e2a5aa18",
+      measurementId: "G-PHT1HNHX9Z"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let userId = null, username = '', presenceRef = null;
+    let currentGameId = null, myMark = null, gameStarted = false;
+    let currentGame = null, waiting = false, activePlayers = {};
+    const playerList = document.getElementById('player-list');
+    const usernameInput = document.getElementById('username');
+    const loginBtn = document.getElementById('login-btn');
+    const authBox = document.getElementById('auth');
+    const infoEl = document.getElementById('info');
+    const boardEl = document.getElementById('game-board');
+    const restartBtn = document.getElementById('restart-btn');
+
+    function genUid() { return 'u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36); }
+
+    loginBtn.onclick = login;
+    function login() {
+      username = usernameInput.value.trim().slice(0,17) || 'Guest'+Math.floor(Math.random()*99);
+      userId = localStorage.getItem('ttt-uid') || genUid();
+      localStorage.setItem('ttt-uid', userId);
+      presenceRef = db.ref('online/'+userId);
+      presenceRef.set({name: username, ts: Date.now()});
+      presenceRef.onDisconnect().remove();
+      authBox.style.display = 'none';
+      infoEl.textContent = 'Welcome, '+username+'. Select a player to challenge!';
+      subscribePlayers();
+      listenForChallenges();
+    }
+
+    function subscribePlayers() {
+      db.ref('online').on('value', snap => {
+        playerList.innerHTML = '';
+        activePlayers = snap.val() || {};
+        Object.entries(activePlayers).forEach(([id, obj]) => {
+          if(id === userId) return;
+          let el = document.createElement('div');
+          el.className = 'player';
+          el.innerHTML = `<span>${obj.name || 'Unknown'}</span><button class="challenge-btn">Challenge</button>`;
+          el.querySelector('.challenge-btn').onclick = () => { startChallenge(id,obj.name); };
+          playerList.appendChild(el);
+        });
+        if(Object.keys(activePlayers).length<=1)
+          playerList.innerHTML = `<div style="margin:15px 0;text-align:center;color:#98a2b3;">No other players online.</div>`;
+      });
+    }
+
+    function listenForChallenges() {
+      db.ref('challenges/'+userId).on('value', snap => {
+        if (!snap.exists()) return;
+        const challenge = snap.val();
+        if (!challenge || currentGameId) return;
+        showChallengePopup(challenge);
+      });
+      db.ref("games").on("value", snap => {
+        Object.entries(snap.val() || {}).forEach(([gid, game]) => {
+          if (!game || !game.ids) return;
+          if ((game.ids.X === userId || game.ids.O === userId) && gameStarted === false && waiting && currentGameId === gid) {
+            gameStarted = true;
+            waiting = false;
+            infoEl.innerHTML = `<span style="color:#22c55e;"><b>Match started! Playing with <b>${game.players && game.players[myMark==="X"?"O":"X"] ? game.players[myMark==="X"?"O":"X"] : "Unknown"}</b>.</b></span>`;
+          }
+        });
+      });
+    }
+
+    function startChallenge(otherId, otherName) {
+      const gid = 'g'+userId.slice(-4)+otherId.slice(-4)+Date.now().toString(36);
+      currentGameId = gid;
+      myMark = 'X';
+      waiting = true;
+      gameStarted = false;
+      db.ref('games/'+gid).set({
+        board:[['','',''],['','',''],['','','']],
+        players:{X:username,O:activePlayers[otherId]?.name || "Unknown"},
+        ids:{X:userId,O:otherId},
+        turn:'X',
+        winner:null,
+        rematch:{X:false,O:false}
+      });
+      db.ref('challenges/'+otherId).set({from:userId, name:username, gid:gid});
+      infoEl.innerHTML = `<span style="color:#2563eb;"><b>Waiting to accept request...</b></span>`;
+      waitGameStart();
+    }
+
+    function showChallengePopup(challenge) {
+      let old = document.getElementById('challenge-popup');
+      if(old) old.remove();
+      let div = document.createElement('div');
+      div.id = 'challenge-popup';
+      div.innerHTML = `
+        <h3>Game Invitation</h3>
+        <div style="margin-bottom:15px;font-size:1.08em;">${challenge.name} challenged you to a game.<br/>Play as <b>O</b>?</div>
+        <button id="accept-btn">Play</button>
+        <button id="reject-btn">Reject</button>`;
+      document.body.appendChild(div);
+
+      document.getElementById('accept-btn').onclick = () => {
+        currentGameId = challenge.gid; myMark = 'O';
+        waiting = false;
+        gameStarted = true;
+        infoEl.innerHTML = `<span style="color:#22c55e;"><b>Match started! Playing with <b>${challenge.name}</b>.</b></span>`;
+        db.ref('challenges/'+userId).remove();
+        div.remove();
+        waitGameStart();
+      };
+      document.getElementById('reject-btn').onclick = () => {
+        db.ref('challenges/'+userId).remove();
+        currentGameId = null; myMark = null; waiting = false;
+        div.remove();
+        infoEl.innerHTML = `<span style="color:#ef4444"><b>Invitation not accepted.</b></span>`;
+      };
+    }
+
+    function waitGameStart() {
+      boardEl.innerHTML = '';
+      for(let r=0;r<3;r++)
+        for(let c=0;c<3;c++) {
+          let cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          cell.onclick = () => makeMove(r,c);
+          boardEl.appendChild(cell);
+        }
+      if(window.unsubscribeGame) window.unsubscribeGame();
+      let gref = db.ref('games/'+currentGameId);
+      window.unsubscribeGame = () => gref.off();
+      gref.on('value', snap=>{
+        currentGame = snap.val();
+        if(!currentGame) return;
+        renderGame(currentGame);
+        restartBtn.style.display = currentGame && currentGame.winner ? '' : 'none';
+      });
+    }
+
+    function renderGame(g) {
+      if(!g) return;
+      Array.from(boardEl.children).forEach(el=>{
+        let r=+el.dataset.r, c=+el.dataset.c;
+        el.textContent = g.board && g.board[r][c] ? g.board[r][c] : '';
+        if(g.board && g.board[r][c]) el.classList.add('pop'); else el.classList.remove('pop');
+        el.style.pointerEvents = (g.turn!==myMark||!g.board||g.board[r][c]||g.winner)?'none':'auto';
+      });
+      if(g.winner)
+        infoEl.innerHTML = g.winner==='Tie'
+          ? '<b>It’s a tie!</b>'
+          : `<b>Winner: ${(g.players && g.players[g.winner]) ? g.players[g.winner] : "Unknown"} (${g.winner})</b>`;
+      else if(gameStarted)
+        infoEl.innerHTML = `Playing with <b>${(g.players && g.players[myMark==='X'?'O':'X']) ? g.players[myMark==='X'?'O':'X'] : "Unknown"}</b>. Your symbol: <b>${myMark}</b>. <span style="color:${g.turn===myMark?'#22c55e':'#7a869a'}">${g.turn===myMark?'Your turn!':'Wait for opponent...'}</span>`;
+    }
+
+    function makeMove(r,c) {
+      if(!currentGame||!currentGame.board||currentGame.board[r][c]||currentGame.turn!==myMark||currentGame.winner) return;
+      let board = currentGame.board.map(row=>[...row]);
+      board[r][c] = myMark;
+      let winner = checkWinner(board);
+      if(!winner && board.flat().every(Boolean)) winner='Tie';
+      db.ref('games/'+currentGameId).update({board, turn:myMark==='X'?'O':'X', winner});
+    }
+
+    function checkWinner(b) {
+      for(let i=0;i<3;i++)
+        if(b[i][0]&&b[i][0]===b[i][1]&&b[i][1]===b[i][2])return b[i][0];
+      for(let i=0;i<3;i++)
+        if(b[0][i]&&b[0][i]===b[1][i]&&b[1][i]===b[2][i])return b[0][i];
+      if(b[0][0]&&b[0][0]===b[1][1]&&b[1][1]===b[2][2])return b[0][0];
+      if(b[0][2]&&b[0][2]===b[1][1]&&b[1][1]===b[2][0])return b[0][2];
+      return null;
+    }
+
+    restartBtn.onclick = () => {
+      let rematch = Object.assign({}, currentGame.rematch||{X:!1,O:!1});
+      rematch[myMark]=true;
+      db.ref('games/'+currentGameId).update({rematch});
+      if(rematch.X&&rematch.O) {
+        db.ref('games/'+currentGameId).set({
+          board:[['','',''],['','',''],['','','']],
+          players:currentGame.players,
+          ids:currentGame.ids,
+          turn:'X',
+          winner:null,
+          rematch:{X:!1, O:!1}
+        });
+      }
+    };
+
+    window.onbeforeunload = ()=>{
+      if(presenceRef) presenceRef.remove();
+      if(window.unsubscribeGame) window.unsubscribeGame();
+    };
+  </script>
+</body>
+</html>
